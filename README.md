@@ -40,6 +40,35 @@ Each one is written up as an Architecture Decision Record in [`docs/adr/`](docs/
 | [Removing in-app payments](docs/adr/0008-remove-mercado-pago.md) | A tracker does not need to move money, so less surface to secure |
 | [Recurring expenses with an RRULE subset](docs/adr/0007-recurring-expenses-rrule-subset.md) | Enough flexibility without a full calendar engine |
 
+## Architecture
+
+Every write lands in the browser first (IndexedDB), so the app keeps working without signal. A sync
+engine pushes and pulls against Supabase in the background, and Postgres Row Level Security makes
+sure each user only ever reaches their own rows.
+
+```mermaid
+flowchart LR
+    subgraph Client["Browser / PWA"]
+        UI["Pages"] --> Hooks["Domain hooks"]
+        Hooks --> Dexie[("IndexedDB<br/>(Dexie)")]
+        Sync["Sync engine"] --> Dexie
+    end
+    subgraph Server["Next.js server"]
+        Proxy["Session refresh<br/>+ route guard"]
+        API["API routes<br/>(server-only secrets)"]
+    end
+    subgraph Supabase["Supabase"]
+        Auth[(Auth)]
+        PG[("Postgres + RLS")]
+    end
+    Hooks -->|anon key, RLS| PG
+    Sync -->|anon key, RLS| PG
+    Proxy --> Auth
+    API --> PG
+    API --> GCal["Google Calendar"]
+    API --> FX["BNA / dolarapi rates"]
+```
+
 ## Stack
 
 | Layer | Technology |
@@ -103,12 +132,22 @@ entry point for Claude Code).
 ## Project structure
 
 ```
-src/app/          Routes (landing, auth, dashboard, transactions, budget, ...)
-src/components/   UI, charts, layout, forms
-src/lib/          Supabase, sync, financial calculations, local DB, Google Calendar
-supabase/         SQL migrations
-docs/             Technical documentation
+src/app/          Routes: landing, login/registro, the authenticated (app) shell and API route handlers
+src/components/   UI primitives, charts, layout and one folder of forms per domain
+src/hooks/        One hook per domain (transactions, accounts, budget...) that reads and writes Dexie
+src/lib/db/       Dexie schema and local CRUD
+src/lib/sync/     Push/pull sync engine with Supabase
+src/lib/finance/  Pure business logic: currency, budget, cash flow, transfers, investments
+src/lib/supabase/ Browser, server and service-role clients, session middleware
+supabase/         Versioned SQL migrations with RLS policies
+docs/             Technical documentation and ADRs (see the table above)
+public/           PWA manifest, service worker and icons
 ```
+
+## Contributing
+
+Issues and suggestions are welcome. If something breaks or you have an idea, open an issue and tell
+me what you were trying to do; I read every one.
 
 ## Disclaimer
 
