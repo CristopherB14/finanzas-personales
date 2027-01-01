@@ -2,11 +2,15 @@
 <p align="center"><b>Personal finance, made clear.</b><br/>An offline-first web app to track income, expenses, transfers, investments and budgets.</p>
 
 <p align="center">
-  <a href="https://finanzas-personales-liart.vercel.app/"><img src="https://img.shields.io/badge/live%20demo-open-2DD4BF?style=for-the-badge" alt="Live demo" /></a>
+  <a href="https://finanzas-personales-liart.vercel.app/"><img src="https://img.shields.io/badge/website-open-2DD4BF?style=for-the-badge" alt="Website" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-111827?style=for-the-badge" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20RLS-3ECF8E?style=for-the-badge" alt="Supabase" />
   <img src="https://img.shields.io/badge/PWA-offline--first-A78BFA?style=for-the-badge" alt="Offline-first PWA" />
+</p>
+
+<p align="center">
+  <img src="docs/images/landing.png" alt="Klaro landing page" width="85%" />
 </p>
 
 ## Why I built it
