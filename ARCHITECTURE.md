@@ -20,7 +20,6 @@ sync to Supabase happens asynchronously. The UI never blocks on network.
 | Backend | Supabase (Postgres + Auth + Row Level Security) | `supabase/migrations/*.sql` |
 | Offline store | Dexie (IndexedDB wrapper) | `src/lib/db/local-db.ts` |
 | Validation | Zod | Used in API route handlers |
-| Payments | Mercado Pago Checkout Pro | `src/lib/payments/` |
 | Calendar | Google Calendar API (OAuth2) | `src/lib/google-calendar/` |
 | FX rates | BNA (Banco Nación) scrape + dolarapi.com fallback | `src/lib/finance/bna-rate.ts` |
 | PWA | `public/manifest.json`, `public/sw.js` | Installable, offline shell |
@@ -54,7 +53,6 @@ flowchart LR
     Proxy --> Auth
     API --> PG
     API --> Admin --> PG
-    API --> MP["Mercado Pago API"]
     API --> GCal["Google Calendar API"]
     API --> BNA["BNA / dolarapi (FX)"]
 ```
@@ -70,7 +68,7 @@ flowchart LR
 4. **RLS everywhere**: every user-owned table enforces `auth.uid() = user_id`. The anon key is safe
    to ship to the browser because Postgres enforces isolation, not application code.
 5. **Service role is server-only and narrowly typed**: `src/lib/supabase/admin.ts` exposes a
-   hand-written type covering only the tables the backend needs (OAuth tokens, payment attempts).
+   hand-written type covering only the table the backend needs (Google OAuth tokens).
    It must never be imported into a Client Component.
 6. **Money is integer cents**: all amounts are `bigint` cents in Postgres and `number` cents in
    TypeScript. Never store or compute money as floats.
@@ -94,10 +92,9 @@ src/
 │   │   └── gastos/, ingresos/, gastos-recurrentes/   # Legacy paths, redirected in next.config.ts
 │   └── api/
 │       ├── exchange-rate/bna/            # Public FX proxy
-│       ├── google-calendar/{auth,callback,create-event,disconnect,status}/
-│       └── payments/{checkout,status,mercadopago/webhook,[id]/status}/
+│       └── google-calendar/{auth,callback,create-event,disconnect,status}/
 ├── components/               # ui/, layout/, transactions/, accounts/, budget/, categories/,
-│                             # charts/, dashboard/, payments/, google-calendar/, recurring/,
+│                             # charts/, dashboard/, google-calendar/, recurring/,
 │                             # providers/ (SyncProvider — the only React context), pwa/
 ├── lib/
 │   ├── supabase/             # client.ts (browser), server.ts (SSR cookies), admin.ts (service role),
@@ -109,7 +106,6 @@ src/
 │   ├── finance/              # currency.ts, calculations.ts, cash-flow.ts, transfers.ts,
 │   │                         # investments.ts, bna-rate.ts — pure business logic
 │   ├── recurrence/           # engine.ts (RRULE subset), generator.ts (occurrence creation)
-│   ├── payments/             # payment-service.ts, payment-repository.ts, providers/mercadopago/
 │   ├── google-calendar/      # config.ts, tokens.ts, events.ts, rrule.ts, sync.ts
 │   └── categories/, format.ts, brand.ts, user-display.ts, utils.ts
 ├── hooks/                    # use-transactions, use-accounts, use-categories, use-budget,
@@ -129,9 +125,8 @@ served through `/api` REST routes. Client components call Supabase directly (ano
 through the hooks in `src/hooks/`, which also write through to Dexie for offline support. The
 `src/app/api/*` route handlers exist only for:
 
-- Server-side secrets that must never reach the browser (Google OAuth tokens, Mercado Pago access
-  token/webhook secret) — see `src/lib/supabase/admin.ts`.
-- Third-party webhooks (Mercado Pago) that Supabase itself cannot receive directly.
+- Server-side secrets that must never reach the browser (Google OAuth tokens) — see
+  `src/lib/supabase/admin.ts`.
 - A public FX-rate proxy that scrapes an external, non-CORS source (BNA).
 
 See [`docs/api.md`](docs/api.md) for the full route list and [`docs/database.md`](docs/database.md)
@@ -170,12 +165,11 @@ Implementation: `src/lib/sync/sync-engine.ts` (`pushPendingChanges`, `pullRemote
 - Transport: HTTPS enforced via HSTS header (`next.config.ts`).
 - Headers: CSP, `X-Frame-Options: DENY`, `Permissions-Policy`, COOP — see `next.config.ts`.
 - Data isolation: Postgres RLS on every user-owned table, keyed on `auth.uid() = user_id`.
-- Secrets: Google OAuth tokens and Mercado Pago credentials are only ever touched server-side via
-  the service-role admin client; `user_google_integrations` and `payment_webhook_events` have RLS
+- Secrets: Google OAuth tokens are only ever touched server-side via the service-role admin
+  client; `user_google_integrations` has RLS
   enabled with **no** client-facing policy (default-deny) plus an explicit `REVOKE ALL` from
   `anon`/`authenticated`.
-- Webhook auth: Mercado Pago webhook requests are verified via HMAC signature
-  (`x-signature` header), not a Supabase session.
+- No public write endpoints: the only unauthenticated API route is the read-only FX proxy.
 
 ## Deployment target
 

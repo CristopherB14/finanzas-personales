@@ -1,5 +1,7 @@
 # 0006 — Mercado Pago Checkout Pro for payments
 
+> **Status: superseded** by [0008](0008-remove-mercado-pago.md). The integration was removed in January 2027.
+
 ## Context
 
 The app wanted to let users actually pay a tracked expense (e.g. a bill) rather than only recording

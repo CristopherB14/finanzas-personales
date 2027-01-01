@@ -30,8 +30,6 @@ These were not in the original MVP plan but are implemented today:
 - **Multi-currency (ARS/USD)**: per-transaction FX conversion, BNA/dolarapi live rate lookup.
 - **Google Calendar integration**: OAuth2, create calendar events/reminders for transactions and
   recurring expenses.
-- **Mercado Pago payments**: Checkout Pro flow that creates an expense transaction on webhook
-  settlement.
 
 ## Not started
 

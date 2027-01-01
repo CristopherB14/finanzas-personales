@@ -20,8 +20,8 @@ bugs/risks in existing code see [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md).
 - [ ] Add CI (GitHub Actions or similar) running `npm run lint` and `npm run build` on PRs. No
       `.github/workflows/` exists today.
 - [ ] Add a `typecheck` script (`tsc --noEmit`) — currently only checked implicitly by `next build`.
-- [ ] Re-add explicit handling for `MERCADOPAGO_ENV` in `.env` (production) — as of writing, `.env`
-      is missing `MERCADOPAGO_ENV` and `NEXT_PUBLIC_APP_URL` (present in `.env.local` only).
+- [ ] Drop the unused `payment_attempts` / `payment_webhook_events` tables with a migration once the
+      Supabase project is active again (see ADR 0008).
 - [ ] Consider a `vercel.json` (or documented dashboard settings) to make deployment config
       reviewable in git instead of implicit.
 

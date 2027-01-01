@@ -6,7 +6,7 @@ use the ADR for full context/rationale/alternatives.
 
 | Date | Decision | ADR |
 |---|---|---|
-| 2026-07-11 | Mercado Pago Checkout Pro (hosted redirect) for payments, adapter pattern for future providers | [0006](docs/adr/0006-mercadopago-checkout-pro.md) |
+| 2026-07-11 | Mercado Pago Checkout Pro (hosted redirect) for payments, adapter pattern for future providers | [0006](docs/adr/0006-mercadopago-checkout-pro.md) (superseded) |
 | 2026-07-10 | Multi-currency (ARS/USD) support: store original + converted cents + rate on each transaction, never mix currencies in a sum | [0005](docs/adr/0005-multi-currency-ars-usd.md) |
 | 2026-06-24 | Google Calendar OAuth tokens stored server-side only, accessed exclusively via the service-role admin client | [0004](docs/adr/0004-google-oauth-service-role-only.md) |
 | 2026-06-23 | Hardened DB functions (`search_path`, revoked implicit `EXECUTE`) after Supabase security advisor findings | [0004](docs/adr/0004-google-oauth-service-role-only.md) |
@@ -17,6 +17,7 @@ use the ADR for full context/rationale/alternatives.
 | 2026-06-02 | Money stored as integer cents (`bigint`), never floats | [0002](docs/adr/0002-money-as-integer-cents.md) |
 | 2026-06-02 | Sync idempotency via client-generated `client_id` UUID + `UNIQUE (user_id, client_id)` + upsert | [0003](docs/adr/0003-client-id-sync-idempotency.md) |
 | 2026-06-02 | Supabase (Postgres + Auth + RLS) as the only backend; no custom API server | [0001](docs/adr/0001-offline-first-dexie-supabase.md) |
+| 2027-01-01 | Remove the Mercado Pago integration: unused, ARS-only and the largest security surface | [0008](docs/adr/0008-remove-mercado-pago.md) |
 
 ## Superseded / reversed decisions
 

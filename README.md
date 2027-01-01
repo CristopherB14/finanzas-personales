@@ -23,7 +23,6 @@ I wanted to replace a personal-finance spreadsheet with something that works on 
 - **Income, expenses, transfers and investments**, in ARS and USD with live exchange rates.
 - **Budgets** per category or subcategory, as a fixed amount or a % of income, with alerts at 80% and 100%.
 - **Recurring expenses** with automatic creation and Google Calendar reminders.
-- **Payments** of expenses through Mercado Pago Checkout Pro.
 - **Works offline**: data lives in IndexedDB and syncs automatically when the connection returns. Installable as a PWA.
 - **Secure by default**: Supabase Auth and Row Level Security on every table.
 
@@ -38,7 +37,7 @@ Each one is written up as an Architecture Decision Record in [`docs/adr/`](docs/
 | [Client IDs for idempotent sync](docs/adr/0003-client-id-sync-idempotency.md) | Retrying a sync never creates duplicates |
 | [Service role only for Google OAuth](docs/adr/0004-google-oauth-service-role-only.md) | Google tokens are never readable from the browser, even by their owner |
 | [Multi-currency ARS/USD](docs/adr/0005-multi-currency-ars-usd.md) | Each transaction keeps the amount as entered and its conversion |
-| [Mercado Pago Checkout Pro](docs/adr/0006-mercadopago-checkout-pro.md) | Payments without handling card data |
+| [Removing in-app payments](docs/adr/0008-remove-mercado-pago.md) | A tracker does not need to move money, so less surface to secure |
 | [Recurring expenses with an RRULE subset](docs/adr/0007-recurring-expenses-rrule-subset.md) | Enough flexibility without a full calendar engine |
 
 ## Stack
@@ -48,7 +47,7 @@ Each one is written up as an Architecture Decision Record in [`docs/adr/`](docs/
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Radix UI, Recharts |
 | Backend | Supabase: PostgreSQL, Auth, Row Level Security |
 | Offline | Dexie (IndexedDB) and a Service Worker |
-| Integrations | Google Calendar API, Mercado Pago, BNA / dolarapi exchange rates |
+| Integrations | Google Calendar API, BNA / dolarapi exchange rates |
 
 See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full breakdown and the sync flow.
 
@@ -106,7 +105,7 @@ entry point for Claude Code).
 ```
 src/app/          Routes (landing, auth, dashboard, transactions, budget, ...)
 src/components/   UI, charts, layout, forms
-src/lib/          Supabase, sync, financial calculations, local DB, payments, Google Calendar
+src/lib/          Supabase, sync, financial calculations, local DB, Google Calendar
 supabase/         SQL migrations
 docs/             Technical documentation
 ```

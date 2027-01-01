@@ -96,22 +96,6 @@ pre-aggregated or cached server-side.
 - Optional Google Calendar sync creates a reminder event per occurrence (see
   [`auth.md`](auth.md#google-calendar-oauth-separate-optional)).
 
-## Payment settlement guarantees (Mercado Pago)
-
-Enforced by unique constraints (`supabase/migrations/20260711184932_mercadopago_payments.sql`) plus
-application logic in `src/lib/payments/payment-service.ts`:
-
-1. One `payment_attempts` row per checkout attempt (`UNIQUE (provider, external_reference)`).
-2. One webhook event key per notification (`UNIQUE (provider, provider_event_key)`) — replayed
-   webhooks are detected and skipped (`{ received: true, duplicate: true }`).
-3. One `provider_payment_id` bound to at most one attempt (`UNIQUE (provider, provider_payment_id)`).
-4. One ledger transaction per attempt (`UNIQUE (user_id, transaction_client_id)`), only created once
-   the provider reports `status: "approved"` and the amount matches (±1 cent rounding tolerance).
-5. If the payment is for a recurring expense occurrence, settlement also advances that recurring
-   expense's `next_due_date` (`advanceRecurringExpenseAfterPayment`).
-6. Account/investment balances are never written directly by the payment flow — they're always
-   derived from the `transactions` table, same as any other expense.
-
 ## Default categories (new user seed)
 
 Seeded once by `ensureUserSetup()` from `src/lib/categories/migration-defaults.ts` if a user has no

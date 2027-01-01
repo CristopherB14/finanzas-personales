@@ -6,7 +6,13 @@ add new entries under "Unreleased" going forward instead of editing past section
 
 ## Unreleased
 
-_Nothing yet. Add entries here as you make changes, then move them into a dated section on release._
+### Removed
+- Mercado Pago Checkout Pro integration: payment API routes, webhook, pay buttons, result page and
+  the related integrations card. See [ADR 0008](docs/adr/0008-remove-mercado-pago.md).
+
+### Security
+- The auth middleware no longer exposes a public webhook route.
+- The service-role client's typed schema now covers only `user_google_integrations`.
 
 ## 2026-07-11 — Mercado Pago payments
 

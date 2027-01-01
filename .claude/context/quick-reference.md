@@ -27,7 +27,6 @@ npm run dev / build / start / lint    # no test/typecheck script exists
 | Dashboard/budget calculations | `src/lib/finance/calculations.ts` |
 | Transfer validation | `src/lib/finance/transfers.ts` |
 | Recurring expense date math | `src/lib/recurrence/engine.ts` |
-| Payment orchestration | `src/lib/payments/payment-service.ts` |
 | Core domain types | `src/types/database.ts` |
 | Route path constants | `src/constants/routes.ts` |
 | The only global React provider | `src/components/providers/sync-provider.tsx` |
@@ -37,24 +36,23 @@ npm run dev / build / start / lint    # no test/typecheck script exists
 - Public: `/`, `/login`, `/registro`
 - Authenticated shell `(app)/`: `/dashboard`, `/transacciones` (+ `nuevo/{ingreso,gasto,recurrente}`,
   `[clientId]/editar`, `recurrentes/[id]/editar`), `/cuentas`, `/categorias`, `/presupuesto`,
-  `/flujo-de-caja`, `/transferencias`, `/inversiones`, `/integraciones`, `/pagos/resultado`
+  `/flujo-de-caja`, `/transferencias`, `/inversiones`, `/integraciones`
 - Legacy (redirected in `next.config.ts`): `/gastos`, `/ingresos`, `/gastos-recurrentes`,
   `/categorias/*` → `/transacciones*`
 - API (`src/app/api/`): `exchange-rate/bna`, `google-calendar/{auth,callback,status,disconnect,
-  create-event}`, `payments/{checkout,status,[id]/status,mercadopago/webhook}`
+  create-event}`
 
 ## Database tables (see `docs/database.md` for full schema)
 
 `profiles`, `accounts`, `categories`, `transactions`, `budgets`/`budget_lines` (unused — real config
 is in `profiles.preferences.budget`), `recurring_expenses`, `investment_assets`,
-`user_google_integrations` (service-role only), `payment_attempts`, `payment_webhook_events`
-(service-role only).
+`user_google_integrations` (service-role only). `payment_attempts` and `payment_webhook_events`
+still exist but are unused (ADR 0008).
 
 ## Env vars (see `docs/environment.md` for full detail)
 
 Required: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Optional feature flags via
-presence: `SUPABASE_SERVICE_ROLE_KEY` + `GOOGLE_CLIENT_ID/SECRET/REDIRECT_URI` (Google Calendar),
-`MERCADOPAGO_ACCESS_TOKEN/WEBHOOK_SECRET` + `NEXT_PUBLIC_APP_URL` (payments).
+presence: `SUPABASE_SERVICE_ROLE_KEY` + `GOOGLE_CLIENT_ID/SECRET/REDIRECT_URI` (Google Calendar).
 
 ## Non-obvious facts worth remembering
 

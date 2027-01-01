@@ -62,8 +62,7 @@ export const config = {
 `updateSession()` (`src/lib/supabase/middleware.ts`) runs on every matched request:
 
 1. Refreshes the Supabase session cookie (required so server components see a fresh session).
-2. Computes `isPublic`: `/`, `/login`, `/registro`, `/api/exchange-rate/*`,
-   `/api/payments/mercadopago/webhook`.
+2. Computes `isPublic`: `/`, `/login`, `/registro`, `/api/exchange-rate/*`.
 3. Unauthenticated + not public → redirect to `/login`.
 4. Authenticated + on `/login` or `/registro` → redirect to `/dashboard`.
 
@@ -103,5 +102,3 @@ contracts.
 - `SUPABASE_SERVICE_ROLE_KEY` bypasses RLS entirely — see the constraint in
   [`CLAUDE.md`](../CLAUDE.md#constraints--must-never-change-without-an-explicit-decision): never
   import `src/lib/supabase/admin.ts` into browser-bundled code.
-- The Mercado Pago webhook is public and authenticated by HMAC signature, not a Supabase session —
-  see [`api.md`](api.md#post-apipaymentsmercadopagowebhook-also-get-for-health-check).

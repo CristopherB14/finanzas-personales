@@ -54,9 +54,7 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isAuthRoute =
     pathname.startsWith("/login") || pathname.startsWith("/registro");
-  const isPublicApi =
-    pathname.startsWith("/api/exchange-rate/") ||
-    pathname.startsWith("/api/payments/mercadopago/webhook");
+  const isPublicApi = pathname.startsWith("/api/exchange-rate/");
   const isPublic = pathname === "/" || isAuthRoute || isPublicApi;
 
   if (!user && !isPublic) {

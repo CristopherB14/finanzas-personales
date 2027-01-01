@@ -20,5 +20,3 @@ rows. Transactions are always positive `amount_cents`; effect is determined by `
 Recurring expense frequency → RRULE subset: quarterly = MONTHLY interval 3, biweekly = WEEKLY
 interval 2 (see `src/lib/recurrence/engine.ts::frequencyToRule`).
 
-Payment settlement (Mercado Pago) creates exactly one ledger transaction per attempt, only on
-provider status `"approved"`, idempotent via `UNIQUE (user_id, transaction_client_id)`.

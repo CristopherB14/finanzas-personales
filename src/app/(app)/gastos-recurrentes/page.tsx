@@ -7,7 +7,6 @@ import { es } from "date-fns/locale";
 import { CalendarClock, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PayWithMercadoPagoButton } from "@/components/payments/pay-with-mercado-pago-button";
 import { useUser } from "@/hooks/use-user";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useAccounts } from "@/hooks/use-accounts";
@@ -64,13 +63,6 @@ function RecurringExpenseCard({
   confirming?: boolean;
   alreadyRecorded?: boolean;
 }) {
-  const [payError, setPayError] = useState<string | null>(null);
-  const canPay =
-    expense.is_active &&
-    overdue &&
-    !alreadyRecorded &&
-    expense.currency_code === "ARS";
-
   return (
     <Card>
       <CardContent className="flex items-center justify-between gap-3 p-4">
@@ -110,11 +102,6 @@ function RecurringExpenseCard({
               </span>
             )}
           </div>
-          {payError && (
-            <p className="mt-2 text-xs text-red-600 dark:text-red-400">
-              {payError}
-            </p>
-          )}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
           {!expense.auto_create &&
@@ -131,35 +118,6 @@ function RecurringExpenseCard({
                 {confirming ? "Confirmando…" : "Confirmar gasto"}
               </Button>
             )}
-          {canPay && (
-            <PayWithMercadoPagoButton
-              size="sm"
-              variant="secondary"
-              label="Pagar con Mercado Pago"
-              onError={setPayError}
-              buildPayload={() => {
-                const tx = buildExpenseFromRecurring(
-                  expense,
-                  expense.next_due_date
-                );
-                return {
-                  account_id: tx.account_id,
-                  category_id: tx.category_id,
-                  amount_cents: tx.amount_cents,
-                  currency_code: "ARS",
-                  description: expense.name,
-                  transaction_date: tx.transaction_date,
-                  recurring_expense_id: expense.id,
-                  occurrence_date: expense.next_due_date,
-                  transaction_client_id: tx.client_id,
-                  original_amount_cents: tx.original_amount_cents,
-                  exchange_rate: tx.exchange_rate,
-                  converted_amount_cents: tx.converted_amount_cents,
-                  exchange_rate_source: tx.exchange_rate_source,
-                };
-              }}
-            />
-          )}
           <Button asChild variant="ghost" size="sm" className="h-8 px-2">
             <Link href={`/gastos-recurrentes/${expense.id}/editar`}>
               <Pencil className="h-3.5 w-3.5" />

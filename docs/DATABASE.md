@@ -228,11 +228,12 @@ investment" as a subcategory (e.g. "Acciones > AAPL"), not a separate free-form 
 `invested_cents` accumulates from `investment`-type transactions; `market_value_cents` is nullable
 and has no automatic pricing (see [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)).
 
-### `payment_attempts` + `payment_webhook_events`
+### `payment_attempts` + `payment_webhook_events` (unused)
 
-Mercado Pago checkout tracking. See [`api.md`](api.md#payments-mercado-pago) for the API surface and
-[`domain.md`](domain.md#payment-settlement-guarantees) for the idempotency guarantees encoded in the
-unique constraints. `payment_webhook_events` stores raw provider payloads for auditing/replay and is
+> No code reads or writes these tables since [ADR 0008](adr/0008-remove-mercado-pago.md). They stay
+> until a follow-up migration drops them.
+
+Historical: they tracked Mercado Pago checkouts, with idempotency encoded in the unique constraints. `payment_webhook_events` stores raw provider payloads for auditing/replay and is
 **fully inaccessible to `anon`/`authenticated`** (service role only).
 
 ### `user_google_integrations`

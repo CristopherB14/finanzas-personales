@@ -15,7 +15,7 @@ development, in Spanish (UI copy, route slugs, commit messages).
 ## Stack (see [`ARCHITECTURE.md`](ARCHITECTURE.md) for details)
 
 Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind v4 + Supabase (Postgres/Auth/RLS)
-+ Dexie (IndexedDB) for offline + Zod + Mercado Pago (payments) + Google Calendar API. No test
++ Dexie (IndexedDB) for offline + Zod + Google Calendar API. No test
 framework, no CI, no ORM, no global state library.
 
 ## Architecture summary
@@ -23,17 +23,17 @@ framework, no CI, no ORM, no global state library.
 Every write lands in IndexedDB first; a sync engine pushes/pulls against Supabase asynchronously
 (offline-first, `client_id`-idempotent upserts, last-write-wins). Most CRUD talks to Supabase
 directly from client hooks (RLS-scoped by the anon key) — there is **no general REST API**.
-`src/app/api/*` route handlers exist only for server-only secrets (Google OAuth tokens, Mercado
-Pago) and webhooks. Full detail: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+`src/app/api/*` route handlers exist only for server-only secrets (Google OAuth tokens) and the
+public FX proxy. Full detail: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Folder structure
 
 ```
 src/app/            Routes: login/, registro/ (public), (app)/ (authenticated shell), api/ (route handlers)
 src/components/      ui/, layout/, transactions/, accounts/, budget/, categories/, charts/,
-                     dashboard/, payments/, google-calendar/, recurring/, providers/, pwa/
+                     dashboard/, google-calendar/, recurring/, providers/, pwa/
 src/lib/             supabase/, db/ (Dexie), sync/, data/ (Supabase CRUD), finance/ (business logic),
-                     recurrence/, payments/, google-calendar/, categories/
+                     recurrence/, google-calendar/, categories/
 src/hooks/           One hook per domain aggregate (use-transactions, use-accounts, ...)
 src/types/           database.ts (core domain types), budget.ts, recurrence.ts
 src/constants/       routes.ts, accounts.ts, category-icons.ts
@@ -116,7 +116,7 @@ specs/               Feature specs for larger changes (create one before big fea
   SECURITY` and a policy scoped to `auth.uid() = user_id`.
 - **Service-role key stays server-only**: never import `src/lib/supabase/admin.ts` from a Client
   Component or any code bundled to the browser.
-- **`user_google_integrations` and `payment_webhook_events` stay client-inaccessible**: no RLS policy
+- **`user_google_integrations` stays client-inaccessible**: no RLS policy
   granting `anon`/`authenticated` access — service role only, scoped by `user_id` in application
   code.
 - **Currencies stay `ARS`/`USD` only** unless a migration explicitly widens `CurrencyCode` and every

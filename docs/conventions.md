@@ -71,7 +71,7 @@
 ## Validation
 
 - Every API route that accepts a body validates it with a Zod schema
-  (`src/lib/payments/validation.ts`, `src/lib/google-calendar/validation.ts`) before touching
+  (`src/lib/google-calendar/validation.ts`) before touching
   business logic. Follow this pattern for new routes — return `400` on `safeParse` failure with a
   generic message (don't leak Zod's raw error internals to the client).
 
@@ -83,7 +83,7 @@ examples already hit in this codebase:
 
 - No `middleware.ts` — use `src/proxy.ts` (see [`auth.md`](auth.md)).
 - `export const runtime = "nodejs"` is set explicitly on API routes that need Node APIs (crypto,
-  full `fetch` semantics for outbound calls to Google/Mercado Pago) rather than relying on defaults.
+  full `fetch` semantics for outbound calls to Google) rather than relying on defaults.
 
 ## Linting
 

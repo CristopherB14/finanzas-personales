@@ -28,9 +28,6 @@ Run through this after any change touching money, sync, or auth:
    traffic light changes (`budgetTrafficLight` in `src/lib/finance/calculations.ts`).
 6. **Recurring expense**: create one due today with `auto_create: true`, confirm a transaction is
    generated and `next_due_date` advances.
-7. **Payments** (if Mercado Pago is configured): run a sandbox checkout end-to-end, confirm exactly
-   one ledger transaction is created after settlement, and re-sending the same webhook payload
-   doesn't create a duplicate.
 
 ## If you're adding the first tests
 
